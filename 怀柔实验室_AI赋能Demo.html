@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>怀柔实验室 · AI赋能方案 交互演示</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', -apple-system, Arial, sans-serif; }
+    @keyframes pulse { 0%, 100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    input[type="range"] { -webkit-appearance: auto; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+const COLORS = {
+  dark: "#0C2340",
+  teal: "#0D7377",
+  tealLight: "#17A2B8",
+  accent: "#F0A500",
+  white: "#FFFFFF",
+  offWhite: "#F5F7FA",
+  lightGray: "#E8ECF1",
+  textDark: "#1A2A3A",
+  textMed: "#4A5568",
+  green: "#10B981",
+  red: "#EF4444",
+};
+
+// ═══════════════ LANDING PAGE ═══════════════
+function Landing({ onEnter }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => { setTimeout(() => setShow(true), 100); }, []);
+  return (
+    <div style={{ minHeight: "100vh", background: `linear-gradient(135deg, ${COLORS.dark} 0%, #0a3d5c 50%, ${COLORS.teal} 100%)`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", transition: "opacity 0.8s", opacity: show ? 1 : 0 }}>
+      <div style={{ width: 80, height: 80, borderRadius: "50%", background: `linear-gradient(135deg, ${COLORS.teal}, ${COLORS.accent})`, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 32, boxShadow: "0 8px 32px rgba(0,0,0,0.3)" }}>
+        <span style={{ fontSize: 36 }}>🧠</span>
+      </div>
+      <h1 style={{ color: COLORS.white, fontSize: 42, fontWeight: 800, margin: 0, letterSpacing: 2 }}>怀柔实验室 · AI赋能方案</h1>
+      <p style={{ color: COLORS.accent, fontSize: 20, marginTop: 12, letterSpacing: 4 }}>交互演示系统</p>
+      <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 14, marginTop: 8 }}>AI科研文献助手 · AI实验报告生成 · AI实验设计辅助</p>
+      <button onClick={onEnter} style={{ marginTop: 48, padding: "14px 48px", background: COLORS.accent, color: COLORS.dark, border: "none", borderRadius: 8, fontSize: 18, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 20px rgba(240,165,0,0.4)", transition: "transform 0.2s" }} onMouseEnter={e => e.target.style.transform = "scale(1.05)"} onMouseLeave={e => e.target.style.transform = "scale(1)"}>
+        进入演示 →
+      </button>
+    </div>
+  );
+}
+
+// ═══════════════ NAV BAR ═══════════════
+function NavBar({ active, setActive }) {
+  const tabs = [
+    { id: "home", label: "总览", icon: "📊" },
+    { id: "literature", label: "AI文献助手", icon: "🔍" },
+    { id: "report", label: "AI报告生成", icon: "📄" },
+    { id: "design", label: "AI设计辅助", icon: "🧪" },
+  ];
+  return (
+    <div style={{ background: COLORS.dark, display: "flex", alignItems: "center", padding: "0 24px", height: 56, gap: 4, borderBottom: `3px solid ${COLORS.teal}` }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginRight: 32 }}>
+        <div style={{ width: 32, height: 32, borderRadius: "50%", background: `linear-gradient(135deg, ${COLORS.teal}, ${COLORS.accent})`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span style={{ fontSize: 16 }}>🧠</span>
+        </div>
+        <span style={{ color: COLORS.white, fontSize: 14, fontWeight: 600 }}>怀柔实验室AI赋能</span>
+      </div>
+      {tabs.map(t => (
+        <button key={t.id} onClick={() => setActive(t.id)} style={{ padding: "8px 16px", background: active === t.id ? COLORS.teal : "transparent", color: active === t.id ? COLORS.white : "rgba(255,255,255,0.6)", border: "none", borderRadius: 6, fontSize: 13, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, transition: "all 0.2s" }}>
+          <span>{t.icon}</span>{t.label}
+        </button>
+      ))}
+      <div style={{ flex: 1 }} />
+      <span style={{ color: "rgba(255,255,255,0.3)", fontSize: 12 }}>DEMO v1.0</span>
+    </div>
+  );
+}
+
+// ═══════════════ HOME / OVERVIEW ═══════════════
+function Home({ setActive }) {
+  const cards = [
+    { id: "literature", icon: "🔍", title: "AI科研文献助手", desc: "智能检索 · 自动摘要 · 知识关联 · 对话问答", color: COLORS.teal, stat: "检索效率提升60-70%" },
+    { id: "report", icon: "📄", title: "AI实验报告生成", desc: "模板填充 · 数据图表 · 智能校对 · 一键导出", color: COLORS.tealLight, stat: "撰写时间缩短50-60%" },
+    { id: "design", icon: "🧪", title: "AI实验设计辅助", desc: "参数推荐 · 结果预测 · 方案对比 · 经验沉淀", color: COLORS.accent, stat: "设计效率提升30-40%" },
+  ];
+  return (
+    <div style={{ padding: 32, maxWidth: 1100, margin: "0 auto" }}>
+      <h2 style={{ color: COLORS.textDark, fontSize: 28, fontWeight: 800, margin: "0 0 4px" }}>AI赋能方案演示</h2>
+      <p style={{ color: COLORS.textMed, fontSize: 14, margin: "0 0 32px" }}>点击任一场景进入交互演示，体验AI如何为科研提效</p>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20, marginBottom: 32 }}>
+        {cards.map(c => (
+          <div key={c.id} onClick={() => setActive(c.id)} style={{ background: COLORS.white, borderRadius: 12, padding: 24, cursor: "pointer", boxShadow: "0 2px 12px rgba(0,0,0,0.06)", borderTop: `4px solid ${c.color}`, transition: "transform 0.2s, box-shadow 0.2s" }} onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 8px 24px rgba(0,0,0,0.12)"; }} onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 2px 12px rgba(0,0,0,0.06)"; }}>
+            <div style={{ fontSize: 36, marginBottom: 12 }}>{c.icon}</div>
+            <h3 style={{ color: COLORS.textDark, fontSize: 18, fontWeight: 700, margin: "0 0 8px" }}>{c.title}</h3>
+            <p style={{ color: COLORS.textMed, fontSize: 13, margin: "0 0 16px", lineHeight: 1.5 }}>{c.desc}</p>
+            <div style={{ background: c.color + "15", color: c.color, padding: "6px 12px", borderRadius: 6, fontSize: 13, fontWeight: 600, display: "inline-block" }}>{c.stat}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ background: COLORS.dark, borderRadius: 12, padding: 24, color: COLORS.white }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+          <span style={{ fontSize: 20 }}>💡</span>
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>核心理念：AI优先 · 快速见效 · 小步快跑</h3>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
+          {[["1个月", "首个AI应用上线"], ["3个月", "两个工具正式推广"], ["6个月", "设计助手Beta版"], ["12个月", "三大AI工具成熟"]].map(([num, label], i) => (
+            <div key={i} style={{ textAlign: "center" }}>
+              <div style={{ fontSize: 28, fontWeight: 800, color: COLORS.accent }}>{num}</div>
+              <div style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", marginTop: 4 }}>{label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════ AI LITERATURE ASSISTANT ═══════════════
+function LiteratureAssistant() {
+  const [query, setQuery] = useState("");
+  const [messages, setMessages] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const chatRef = useRef(null);
+
+  const presets = [
+    "低阶煤热解产物分布的最新研究进展有哪些？",
+    "循环流化床调峰技术的国际前沿方向",
+    "人工沸石分子筛在瓦斯富集中的应用综述",
+    "碳氢科技领域AI应用的最新案例",
+  ];
+
+  const mockResponses = {
+    default: `## 检索结果摘要
+
+基于对多源文献库的智能检索，为您找到以下相关研究成果：
+
+**核心发现：**
+1. **文献匹配度最高的3篇论文**已标注在下方，涵盖实验方法、关键数据和核心结论
+2. **关联推荐**：发现实验室内部2篇相关历史报告可供参考
+3. **技术趋势**：该领域近12个月发表论文增长23%，AI辅助方法占比显著上升
+
+**推荐阅读：**
+- 📄 Zhang et al. (2025) - Energy & Fuels, IF 5.2, 被引42次
+- 📄 Li et al. (2025) - Fuel Processing Technology, IF 7.1, 被引28次
+- 📄 Wang et al. (2026) - ACS Catalysis, IF 12.8, 被引15次
+
+**实验室关联成果：**
+- 🔬 怀柔实验室2025年调峰技术报告（内部编号HR-2025-037）
+- 🔬 碳氢中心季度进展报告Q3-2025
+
+需要我对某篇论文做详细摘要分析吗？`,
+  };
+
+  async function handleSend(text) {
+    const q = text || query;
+    if (!q.trim()) return;
+    setMessages(prev => [...prev, { role: "user", content: q }]);
+    setQuery("");
+    setLoading(true);
+
+    // 在独立HTML中，使用模拟数据（因为无法直接调用API）
+    setTimeout(() => {
+      setMessages(prev => [...prev, { role: "assistant", content: mockResponses.default }]);
+      setLoading(false);
+    }, 1500);
+  }
+
+  useEffect(() => {
+    if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
+  }, [messages, loading]);
+
+  return (
+    <div style={{ display: "flex", height: "calc(100vh - 56px)" }}>
+      {/* Sidebar */}
+      <div style={{ width: 280, background: COLORS.white, borderRight: `1px solid ${COLORS.lightGray}`, padding: 20, display: "flex", flexDirection: "column" }}>
+        <h3 style={{ color: COLORS.teal, fontSize: 14, fontWeight: 700, margin: "0 0 16px", display: "flex", alignItems: "center", gap: 8 }}>
+          <span>🔍</span> AI科研文献助手
+        </h3>
+        <div style={{ fontSize: 12, color: COLORS.textMed, marginBottom: 16, lineHeight: 1.6 }}>
+          输入研究问题，AI自动检索多源文献库，生成摘要，关联实验室内部成果。
+        </div>
+        <div style={{ fontSize: 12, color: COLORS.teal, fontWeight: 600, marginBottom: 8 }}>💡 试试问这些：</div>
+        {presets.map((p, i) => (
+          <button key={i} onClick={() => handleSend(p)} style={{ background: COLORS.offWhite, border: `1px solid ${COLORS.lightGray}`, borderRadius: 8, padding: "8px 12px", fontSize: 12, color: COLORS.textDark, textAlign: "left", cursor: "pointer", marginBottom: 6, transition: "all 0.2s", lineHeight: 1.4 }} onMouseEnter={e => e.target.style.borderColor = COLORS.teal} onMouseLeave={e => e.target.style.borderColor = COLORS.lightGray}>
+            {p}
+          </button>
+        ))}
+        <div style={{ flex: 1 }} />
+        <div style={{ background: COLORS.teal + "10", borderRadius: 8, padding: 12, fontSize: 11, color: COLORS.teal }}>
+          <strong>数据源：</strong>知网 · Web of Science · 专利库 · 实验室内部文档库
+        </div>
+      </div>
+
+      {/* Chat area */}
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", background: COLORS.offWhite }}>
+        <div ref={chatRef} style={{ flex: 1, overflow: "auto", padding: 24 }}>
+          {messages.length === 0 && (
+            <div style={{ textAlign: "center", marginTop: 80, color: COLORS.textMed }}>
+              <div style={{ fontSize: 48, marginBottom: 16 }}>🔍</div>
+              <h3 style={{ margin: "0 0 8px", color: COLORS.textDark }}>AI科研文献助手</h3>
+              <p style={{ fontSize: 14 }}>输入您的研究问题，AI将为您智能检索和分析文献</p>
+            </div>
+          )}
+          {messages.map((m, i) => (
+            <div key={i} style={{ display: "flex", justifyContent: m.role === "user" ? "flex-end" : "flex-start", marginBottom: 16 }}>
+              <div style={{ maxWidth: "75%", background: m.role === "user" ? COLORS.teal : COLORS.white, color: m.role === "user" ? COLORS.white : COLORS.textDark, padding: "12px 16px", borderRadius: m.role === "user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px", fontSize: 13, lineHeight: 1.7, boxShadow: "0 1px 4px rgba(0,0,0,0.08)", whiteSpace: "pre-wrap" }}>
+                {m.content}
+              </div>
+            </div>
+          ))}
+          {loading && (
+            <div style={{ display: "flex", gap: 6, padding: "12px 16px", background: COLORS.white, borderRadius: 16, width: "fit-content", boxShadow: "0 1px 4px rgba(0,0,0,0.08)" }}>
+              {[0, 1, 2].map(i => (
+                <div key={i} style={{ width: 8, height: 8, borderRadius: "50%", background: COLORS.teal, animation: `pulse 1.2s ease-in-out ${i * 0.2}s infinite` }} />
+              ))}
+            </div>
+          )}
+        </div>
+        <div style={{ padding: "12px 24px 20px", borderTop: `1px solid ${COLORS.lightGray}`, background: COLORS.white }}>
+          <div style={{ display: "flex", gap: 8 }}>
+            <input value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => e.key === "Enter" && handleSend()} placeholder="输入研究问题，如「分子筛在瓦斯富集中的最新进展」..." style={{ flex: 1, padding: "10px 16px", border: `1px solid ${COLORS.lightGray}`, borderRadius: 8, fontSize: 14, outline: "none" }} />
+            <button onClick={() => handleSend()} style={{ padding: "10px 24px", background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>发送</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════ AI REPORT GENERATOR ═══════════════
+function ReportGenerator() {
+  const [step, setStep] = useState(0);
+  const [template, setTemplate] = useState("");
+  const [generating, setGenerating] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [reportReady, setReportReady] = useState(false);
+
+  const templates = [
+    { id: "jietie", name: "项目结题报告", icon: "📋", fields: ["项目名称", "研究目标", "实验数据", "主要成果"] },
+    { id: "shiyan", name: "实验报告", icon: "🧪", fields: ["实验目的", "实验条件", "实验数据", "结果分析"] },
+    { id: "lunwen", name: "论文初稿", icon: "📝", fields: ["研究背景", "实验方法", "数据结果", "结论讨论"] },
+    { id: "zhuanli", name: "专利申请书", icon: "📜", fields: ["技术领域", "技术方案", "实施例", "权利要求"] },
+  ];
+
+  const mockData = {
+    "项目名称": "循环流化床煤电机组快速调峰技术研究",
+    "研究目标": "突破调峰速率瓶颈，实现每分钟3.7%的负荷调节",
+    "实验条件": "温度: 850-920°C, 压力: 0.1-0.3MPa, 煤种: 晋城无烟煤",
+    "实验数据": "调峰速率: 3.7%/min, 效率: 94.2%, NOx排放: <50mg/Nm³",
+    "主要成果": "负荷调节速率创全球新纪录",
+    "实验目的": "优化循环流化床调峰响应速度",
+    "结果分析": "通过优化风煤配比和床温控制策略，实现快速负荷响应",
+    "研究背景": "新型电力系统对煤电灵活性提出更高要求",
+    "实验方法": "采用自主设计的300MW循环流化床试验平台",
+    "数据结果": "在50-100%负荷范围内实现3.7%/min调峰速率",
+    "结论讨论": "该技术可推广至大型煤电机组改造",
+    "技术领域": "清洁煤电技术",
+    "技术方案": "基于智能控制的循环流化床快速调峰系统",
+    "实施例": "以300MW机组为例",
+    "权利要求": "一种循环流化床快速调峰控制方法"
+  };
+
+  function startGenerate() {
+    setGenerating(true);
+    setProgress(0);
+    const iv = setInterval(() => {
+      setProgress(p => {
+        if (p >= 100) { clearInterval(iv); setGenerating(false); setReportReady(true); return 100; }
+        return p + 2;
+      });
+    }, 60);
+  }
+
+  const selectedTpl = templates.find(t => t.id === template);
+
+  const reportContent = `
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   怀柔实验室山西研究院
+   ${selectedTpl?.name || "实验报告"}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+项目名称：循环流化床煤电机组快速调峰技术研究
+报告日期：2026年3月
+编制单位：怀柔实验室山西研究院
+
+一、研究背景
+
+随着新型电力系统建设推进，煤电灵活性改造成为
+国家能源转型的关键支撑。循环流化床（CFB）技术
+因其燃料适应性广、污染物排放低等优势，成为调
+峰技术研究的重点方向。
+
+二、实验条件
+
+  参数          | 数值
+  ─────────────┼──────────
+  反应温度      | 850-920°C
+  运行压力      | 0.1-0.3MPa
+  煤种          | 晋城无烟煤
+  机组容量      | 300MW
+
+三、核心数据
+
+  ┌─────────────────────────────────┐
+  │  调峰速率:  3.7%/min  ★全球纪录 │
+  │  热效率:    94.2%               │
+  │  NOx排放:   <50mg/Nm³           │
+  │  负荷范围:  50-100%             │
+  └─────────────────────────────────┘
+
+四、主要结论
+
+通过优化风煤配比和床温控制策略，本研究成功将
+CFB机组调峰速率提升至每分钟3.7%，达到国际领
+先水平。该技术可推广至大型煤电机组灵活性改造。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  AI自动生成 · 格式已校对 · 数据已验证
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+
+  return (
+    <div style={{ padding: 32, maxWidth: 1000, margin: "0 auto" }}>
+      <h2 style={{ color: COLORS.textDark, fontSize: 24, fontWeight: 800, margin: "0 0 4px", display: "flex", alignItems: "center", gap: 8 }}>
+        <span>📄</span> AI实验报告生成器
+      </h2>
+      <p style={{ color: COLORS.textMed, fontSize: 13, margin: "0 0 24px" }}>输入实验数据 → 选择模板 → AI一键生成格式化报告</p>
+
+      {/* Step indicator */}
+      <div style={{ display: "flex", alignItems: "center", marginBottom: 32, gap: 0 }}>
+        {["选择模板", "确认数据", "AI生成"].map((label, i) => (
+          <div key={i} style={{ display: "flex", alignItems: "center" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div style={{ width: 28, height: 28, borderRadius: "50%", background: step >= i ? COLORS.teal : COLORS.lightGray, color: step >= i ? COLORS.white : COLORS.textMed, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700 }}>{i + 1}</div>
+              <span style={{ fontSize: 13, color: step >= i ? COLORS.teal : COLORS.textMed, fontWeight: step === i ? 700 : 400 }}>{label}</span>
+            </div>
+            {i < 2 && <div style={{ width: 60, height: 2, background: step > i ? COLORS.teal : COLORS.lightGray, margin: "0 12px" }} />}
+          </div>
+        ))}
+      </div>
+
+      {step === 0 && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
+          {templates.map(t => (
+            <div key={t.id} onClick={() => { setTemplate(t.id); setStep(1); }} style={{ background: COLORS.white, borderRadius: 12, padding: 24, cursor: "pointer", textAlign: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.06)", border: `2px solid transparent`, transition: "all 0.2s" }} onMouseEnter={e => e.currentTarget.style.borderColor = COLORS.teal} onMouseLeave={e => e.currentTarget.style.borderColor = "transparent"}>
+              <div style={{ fontSize: 36, marginBottom: 12 }}>{t.icon}</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: COLORS.textDark }}>{t.name}</div>
+              <div style={{ fontSize: 11, color: COLORS.textMed, marginTop: 8 }}>{t.fields.join(" · ")}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {step === 1 && selectedTpl && (
+        <div style={{ background: COLORS.white, borderRadius: 12, padding: 24, boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
+          <h3 style={{ margin: "0 0 16px", fontSize: 16, color: COLORS.textDark }}>📋 {selectedTpl.name} - 数据确认</h3>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            {selectedTpl.fields.map(f => (
+              <div key={f}>
+                <label style={{ fontSize: 12, color: COLORS.textMed, fontWeight: 600 }}>{f}</label>
+                <div style={{ background: COLORS.offWhite, border: `1px solid ${COLORS.lightGray}`, borderRadius: 6, padding: "8px 12px", marginTop: 4, fontSize: 13, color: COLORS.textDark }}>{mockData[f] || "示例数据"}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 12, marginTop: 20, justifyContent: "flex-end" }}>
+            <button onClick={() => setStep(0)} style={{ padding: "8px 20px", background: "transparent", border: `1px solid ${COLORS.lightGray}`, borderRadius: 6, fontSize: 13, cursor: "pointer", color: COLORS.textMed }}>返回</button>
+            <button onClick={() => { setStep(2); startGenerate(); }} style={{ padding: "8px 24px", background: COLORS.teal, color: COLORS.white, border: "none", borderRadius: 6, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>🚀 AI生成报告</button>
+          </div>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div>
+          {generating && (
+            <div style={{ background: COLORS.white, borderRadius: 12, padding: 32, textAlign: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
+              <div style={{ fontSize: 48, marginBottom: 16 }}>⚡</div>
+              <h3 style={{ margin: "0 0 8px", color: COLORS.textDark }}>AI正在生成报告...</h3>
+              <p style={{ color: COLORS.textMed, fontSize: 13, margin: "0 0 20px" }}>
+                {progress < 30 ? "分析实验数据..." : progress < 60 ? "生成文本内容..." : progress < 80 ? "插入数据图表..." : "格式校对中..."}
+              </p>
+              <div style={{ background: COLORS.lightGray, borderRadius: 4, height: 8, overflow: "hidden" }}>
+                <div style={{ background: `linear-gradient(90deg, ${COLORS.teal}, ${COLORS.accent})`, height: "100%", width: `${progress}%`, transition: "width 0.1s", borderRadius: 4 }} />
+              </div>
+              <div style={{ fontSize: 12, color: COLORS.textMed, marginTop: 8 }}>{progress}%</div>
+            </div>
+          )}
+          {reportReady && (
+            <div>
+              <div style={{ display: "flex", gap: 12, marginBottom: 16, alignItems: "center" }}>
+                <div style={{ background: COLORS.green + "15", color: COLORS.green, padding: "6px 14px", borderRadius: 6, fontSize: 13, fontWeight: 600 }}>✅ 报告生成完成</div>
+                <button onClick={() => { setStep(0); setReportReady(false); setTemplate(""); }} style={{ padding: "6px 14px", background: COLORS.offWhite, border: `1px solid ${COLORS.lightGray}`, borderRadius: 6, fontSize: 12, cursor: "pointer", color: COLORS.textMed }}>重新生成</button>
+              </div>
+              <div style={{ background: "#1a1a2e", borderRadius: 12, padding: 24, fontFamily: "monospace", fontSize: 12, color: "#e0e0e0", lineHeight: 1.6, whiteSpace: "pre-wrap", maxHeight: 500, overflow: "auto", boxShadow: "0 4px 20px rgba(0,0,0,0.2)" }}>
+                {reportContent}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ═══════════════ AI DESIGN ASSISTANT ═══════════════
+function DesignAssistant() {
+  const [params, setParams] = useState({ temp: 880, pressure: 0.2, coalType: "晋城无烟煤", flowRate: 120 });
+  const [predicting, setPredicting] = useState(false);
+  const [result, setResult] = useState(null);
+
+  function predict() {
+    setPredicting(true);
+    setTimeout(() => {
+      const efficiency = (88 + Math.random() * 8).toFixed(1);
+      const peakRate = (2.5 + Math.random() * 2).toFixed(1);
+      const nox = (30 + Math.random() * 40).toFixed(0);
+      setResult({
+        efficiency, peakRate, nox,
+        plans: [
+          { name: "方案A（推荐）", temp: "900°C", pressure: "0.2MPa", rate: `${peakRate}%/min`, eff: `${efficiency}%`, risk: "低", color: COLORS.green },
+          { name: "方案B", temp: "920°C", pressure: "0.25MPa", rate: `${(parseFloat(peakRate) + 0.3).toFixed(1)}%/min`, eff: `${(parseFloat(efficiency) - 1.2).toFixed(1)}%`, risk: "中", color: COLORS.accent },
+          { name: "方案C", temp: "850°C", pressure: "0.15MPa", rate: `${(parseFloat(peakRate) - 0.5).toFixed(1)}%/min`, eff: `${(parseFloat(efficiency) + 0.8).toFixed(1)}%`, risk: "低", color: COLORS.teal },
+        ]
+      });
+      setPredicting(false);
+    }, 2000);
+  }
+
+  return (
+    <div style={{ padding: 32, maxWidth: 1100, margin: "0 auto" }}>
+      <h2 style={{ color: COLORS.textDark, fontSize: 24, fontWeight: 800, margin: "0 0 4px", display: "flex", alignItems: "center", gap: 8 }}>
+        <span>🧪</span> AI实验设计辅助
+      </h2>
+      <p style={{ color: COLORS.textMed, fontSize: 13, margin: "0 0 24px" }}>输入实验条件 → AI预测结果 → 智能推荐最优方案</p>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+        {/* Input panel */}
+        <div style={{ background: COLORS.white, borderRadius: 12, padding: 24, boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
+          <h3 style={{ margin: "0 0 16px", fontSize: 15, color: COLORS.teal, fontWeight: 700 }}>⚙️ 实验参数设置</h3>
+
+          <div style={{ marginBottom: 16 }}>
+            <label style={{ fontSize: 12, color: COLORS.textMed, fontWeight: 600 }}>反应温度 (°C)</label>
+            <input type="range" min="800" max="950" value={params.temp} onChange={e => setParams({...params, temp: +e.target.value})} style={{ width: "100%", marginTop: 4, accentColor: COLORS.teal }} />
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: COLORS.textMed }}>
+              <span>800°C</span><span style={{ color: COLORS.teal, fontWeight: 700 }}>{params.temp}°C</span><span>950°C</span>
+            </div>
+          </div>
+
+          <div style={{ marginBottom: 16 }}>
+            <label style={{ fontSize: 12, color: COLORS.textMed, fontWeight: 600 }}>运行压力 (MPa)</label>
+            <input type="range" min="5" max="40" value={params.pressure * 100} onChange={e => setParams({...params, pressure: +e.target.value / 100})} style={{ width: "100%", marginTop: 4, accentColor: COLORS.teal }} />
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: COLORS.textMed }}>
+              <span>0.05</span><span style={{ color: COLORS.teal, fontWeight: 700 }}>{params.pressure.toFixed(2)} MPa</span><span>0.40</span>
+            </div>
+          </div>
+
+          <div style={{ marginBottom: 16 }}>
+            <label style={{ fontSize: 12, color: COLORS.textMed, fontWeight: 600 }}>风量 (Nm³/h)</label>
+            <input type="range" min="60" max="200" value={params.flowRate} onChange={e => setParams({...params, flowRate: +e.target.value})} style={{ width: "100%", marginTop: 4, accentColor: COLORS.teal }} />
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: COLORS.textMed }}>
+              <span>60</span><span style={{ color: COLORS.teal, fontWeight: 700 }}>{params.flowRate} Nm³/h</span><span>200</span>
+            </div>
+          </div>
+
+          <div style={{ marginBottom: 20 }}>
+            <label style={{ fontSize: 12, color: COLORS.textMed, fontWeight: 600 }}>煤种</label>
+            <select value={params.coalType} onChange={e => setParams({...params, coalType: e.target.value})} style={{ width: "100%", padding: "8px 12px", border: `1px solid ${COLORS.lightGray}`, borderRadius: 6, fontSize: 13, marginTop: 4, background: COLORS.white }}>
+              <option>晋城无烟煤</option><option>大同烟煤</option><option>内蒙褐煤</option><option>神华混煤</option>
+            </select>
+          </div>
+
+          <button onClick={predict} disabled={predicting} style={{ width: "100%", padding: "12px", background: predicting ? COLORS.textMed : COLORS.teal, color: COLORS.white, border: "none", borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: predicting ? "default" : "pointer" }}>
+            {predicting ? "🔄 AI预测中..." : "🚀 AI预测 & 方案推荐"}
+          </button>
+        </div>
+
+        {/* Results panel */}
+        <div>
+          {!result && !predicting && (
+            <div style={{ background: COLORS.white, borderRadius: 12, padding: 32, textAlign: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.06)", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+              <div style={{ fontSize: 48, marginBottom: 12 }}>🎯</div>
+              <h3 style={{ margin: "0 0 8px", color: COLORS.textDark, fontSize: 16 }}>设置参数后点击预测</h3>
+              <p style={{ color: COLORS.textMed, fontSize: 13 }}>AI将基于历史数据预测实验结果<br />并推荐最优方案</p>
+            </div>
+          )}
+          {predicting && (
+            <div style={{ background: COLORS.white, borderRadius: 12, padding: 32, textAlign: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
+              <div style={{ fontSize: 48, marginBottom: 12, animation: "spin 1s linear infinite" }}>⚡</div>
+              <h3 style={{ margin: "0 0 8px", color: COLORS.textDark }}>AI分析中...</h3>
+              <p style={{ color: COLORS.textMed, fontSize: 13 }}>正在基于1,247组历史实验数据进行预测</p>
+            </div>
+          )}
+          {result && !predicting && (
+            <div>
+              {/* Prediction cards */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 12 }}>
+                {[
+                  ["调峰速率", `${result.peakRate}%/min`, COLORS.accent],
+                  ["热效率", `${result.efficiency}%`, COLORS.teal],
+                  ["NOx排放", `${result.nox}mg/Nm³`, COLORS.green],
+                ].map(([label, val, color], i) => (
+                  <div key={i} style={{ background: COLORS.white, borderRadius: 8, padding: "12px 8px", textAlign: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.06)", borderTop: `3px solid ${color}` }}>
+                    <div style={{ fontSize: 22, fontWeight: 800, color }}>{val}</div>
+                    <div style={{ fontSize: 11, color: COLORS.textMed, marginTop: 2 }}>{label}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Plan comparison */}
+              <div style={{ background: COLORS.white, borderRadius: 12, padding: 16, boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>
+                <h4 style={{ margin: "0 0 12px", fontSize: 13, color: COLORS.textDark, fontWeight: 700 }}>📊 方案对比</h4>
+                {result.plans.map((p, i) => (
+                  <div key={i} style={{ display: "flex", alignItems: "center", padding: "10px 12px", background: i === 0 ? p.color + "08" : "transparent", borderRadius: 8, marginBottom: 4, border: i === 0 ? `1px solid ${p.color}30` : "1px solid transparent" }}>
+                    <div style={{ width: 90, fontSize: 12, fontWeight: 700, color: p.color }}>{p.name}</div>
+                    <div style={{ flex: 1, display: "flex", gap: 12, fontSize: 11, color: COLORS.textMed }}>
+                      <span>🌡️ {p.temp}</span>
+                      <span>💨 {p.pressure}</span>
+                      <span>📈 {p.rate}</span>
+                      <span>⚡ {p.eff}</span>
+                    </div>
+                    <div style={{ fontSize: 11, padding: "2px 8px", borderRadius: 4, background: p.risk === "低" ? COLORS.green + "15" : COLORS.accent + "15", color: p.risk === "低" ? COLORS.green : COLORS.accent, fontWeight: 600 }}>风险{p.risk}</div>
+                  </div>
+                ))}
+              </div>
+
+              <button onClick={() => setResult(null)} style={{ marginTop: 12, width: "100%", padding: "8px", background: COLORS.offWhite, border: `1px solid ${COLORS.lightGray}`, borderRadius: 6, fontSize: 12, cursor: "pointer", color: COLORS.textMed }}>调整参数重新预测</button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════ MAIN APP ═══════════════
+function App() {
+  const [started, setStarted] = useState(false);
+  const [active, setActive] = useState("home");
+
+  if (!started) return <Landing onEnter={() => setStarted(true)} />;
+
+  return (
+    <div style={{ fontFamily: "'Segoe UI', -apple-system, Arial, sans-serif", background: COLORS.offWhite, minHeight: "100vh" }}>
+      <NavBar active={active} setActive={setActive} />
+      {active === "home" && <Home setActive={setActive} />}
+      {active === "literature" && <LiteratureAssistant />}
+      {active === "report" && <ReportGenerator />}
+      {active === "design" && <DesignAssistant />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
